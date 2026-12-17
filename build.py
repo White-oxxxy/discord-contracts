@@ -34,7 +34,7 @@ class Manifest(Catalog):
 
 def _table(value: object, key: str) -> dict[str, object]:
     if not isinstance(value, dict):
-        raise ValueError(f"Expected TOML table {key}")
+        raise TypeError(f"Expected TOML table {key}")
     return cast(dict[str, object], value)
 
 

@@ -3,10 +3,14 @@ import pytest
 from build import parse_catalog
 
 
+def test_events_must_be_a_table() -> None:
+    with pytest.raises(TypeError, match="Expected TOML table events"):
+        _ = parse_catalog('version = "1.0.0"\nevents = []')
+
+
 @pytest.mark.parametrize(
     ("text", "message"),
     [
-        ('version = "1.0.0"\nevents = []', "Expected TOML table events"),
         ("version = 1\n[events.v1]", "Invalid or missing version"),
         ('version = "1.0.0"\n[events.v1.Example]', "Invalid event identity"),
     ],

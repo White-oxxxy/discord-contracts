@@ -18,3 +18,10 @@ dev = [
 testpaths = ["tests"]
 pythonpath = ["."]
 addopts = "--import-mode=importlib --strict-markers"
+
+[tool.ruff.lint]
+extend-select = ["I", "TRY004"]
+
+[tool.ruff.lint.isort]
+extra-standard-library = ["tomllib"]
+known-first-party = ["build"]
