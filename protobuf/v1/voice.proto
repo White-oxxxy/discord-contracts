@@ -1,0 +1,131 @@
+syntax = "proto3";
+
+package discord.events.v1;
+
+import "google/protobuf/timestamp.proto";
+
+message VoiceFlags {
+  optional bool muted = 1;
+  optional bool deafened = 2;
+  optional bool self_muted = 3;
+  optional bool self_deafened = 4;
+  optional bool suppressed = 5;
+}
+
+message VoicePresenceDiscoveredIntegrationEvent {
+  optional string event_id = 1;
+  optional string event_type = 2;
+  optional uint32 event_version = 3;
+  optional string aggregate_id = 4;
+  optional string aggregate_type = 5;
+  optional int64 aggregate_version = 6;
+  google.protobuf.Timestamp accurate_at = 7;
+  optional string source_context = 8;
+  optional string guild_discord_id = 9;
+  google.protobuf.Timestamp observed_at = 10;
+  google.protobuf.Timestamp occurred_at = 11;
+  optional string user_discord_id = 12;
+  optional string channel_discord_id = 13;
+  VoiceFlags voice_flags = 14;
+}
+
+message VoicePresenceReconciledIntegrationEvent {
+  optional string event_id = 1;
+  optional string event_type = 2;
+  optional uint32 event_version = 3;
+  optional string aggregate_id = 4;
+  optional string aggregate_type = 5;
+  optional int64 aggregate_version = 6;
+  google.protobuf.Timestamp accurate_at = 7;
+  optional string source_context = 8;
+  optional string guild_discord_id = 9;
+  google.protobuf.Timestamp observed_at = 10;
+  google.protobuf.Timestamp occurred_at = 11;
+  optional string user_discord_id = 12;
+  optional string channel_discord_id = 13;
+  VoiceFlags voice_flags = 14;
+}
+
+message VoiceChannelJoinedIntegrationEvent {
+  optional string event_id = 1;
+  optional string event_type = 2;
+  optional uint32 event_version = 3;
+  optional string aggregate_id = 4;
+  optional string aggregate_type = 5;
+  optional int64 aggregate_version = 6;
+  google.protobuf.Timestamp accurate_at = 7;
+  optional string source_context = 8;
+  optional string guild_discord_id = 9;
+  google.protobuf.Timestamp observed_at = 10;
+  google.protobuf.Timestamp occurred_at = 11;
+  optional string user_discord_id = 12;
+  optional string channel_discord_id = 13;
+  VoiceFlags voice_flags = 14;
+}
+
+message VoiceChannelMovedIntegrationEvent {
+  optional string event_id = 1;
+  optional string event_type = 2;
+  optional uint32 event_version = 3;
+  optional string aggregate_id = 4;
+  optional string aggregate_type = 5;
+  optional int64 aggregate_version = 6;
+  google.protobuf.Timestamp accurate_at = 7;
+  optional string source_context = 8;
+  optional string guild_discord_id = 9;
+  google.protobuf.Timestamp observed_at = 10;
+  google.protobuf.Timestamp occurred_at = 11;
+  optional string user_discord_id = 12;
+  optional string channel_discord_id = 13;
+  VoiceFlags voice_flags = 14;
+  optional string previous_channel_discord_id = 15;
+}
+
+message VoiceFlagsChangedIntegrationEvent {
+  optional string event_id = 1;
+  optional string event_type = 2;
+  optional uint32 event_version = 3;
+  optional string aggregate_id = 4;
+  optional string aggregate_type = 5;
+  optional int64 aggregate_version = 6;
+  google.protobuf.Timestamp accurate_at = 7;
+  optional string source_context = 8;
+  optional string guild_discord_id = 9;
+  google.protobuf.Timestamp observed_at = 10;
+  google.protobuf.Timestamp occurred_at = 11;
+  optional string user_discord_id = 12;
+  optional string channel_discord_id = 13;
+  VoiceFlags voice_flags = 14;
+}
+
+message VoiceChannelLeftIntegrationEvent {
+  optional string event_id = 1;
+  optional string event_type = 2;
+  optional uint32 event_version = 3;
+  optional string aggregate_id = 4;
+  optional string aggregate_type = 5;
+  optional int64 aggregate_version = 6;
+  google.protobuf.Timestamp accurate_at = 7;
+  optional string source_context = 8;
+  optional string guild_discord_id = 9;
+  google.protobuf.Timestamp observed_at = 10;
+  google.protobuf.Timestamp occurred_at = 11;
+  optional string user_discord_id = 12;
+  optional string previous_channel_discord_id = 15;
+}
+
+message VoiceChannelObservationInterruptedIntegrationEvent {
+  optional string event_id = 1;
+  optional string event_type = 2;
+  optional uint32 event_version = 3;
+  optional string aggregate_id = 4;
+  optional string aggregate_type = 5;
+  optional int64 aggregate_version = 6;
+  google.protobuf.Timestamp accurate_at = 7;
+  optional string source_context = 8;
+  optional string guild_discord_id = 9;
+  google.protobuf.Timestamp observed_at = 10;
+  google.protobuf.Timestamp occurred_at = 11;
+  optional string user_discord_id = 12;
+  optional string previous_channel_discord_id = 15;
+}

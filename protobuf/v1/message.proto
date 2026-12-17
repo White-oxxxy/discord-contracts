@@ -1,0 +1,100 @@
+syntax = "proto3";
+
+package discord.events.v1;
+
+import "google/protobuf/timestamp.proto";
+
+message MessageMedia {
+  optional string media_discord_id = 1;
+  optional string kind = 2;
+  optional string source = 3;
+  optional string url = 4;
+  optional string filename = 5;
+  optional string content_type = 6;
+}
+
+message MessageMediaList {
+  repeated MessageMedia items = 1;
+}
+
+message MessageContent {
+  optional string text = 1;
+  MessageMediaList media = 2;
+}
+
+message MessageCreatedIntegrationEvent {
+  optional string event_id = 1;
+  optional string event_type = 2;
+  optional uint32 event_version = 3;
+  optional string aggregate_id = 4;
+  optional string aggregate_type = 5;
+  optional int64 aggregate_version = 6;
+  google.protobuf.Timestamp accurate_at = 7;
+  optional string source_context = 8;
+  optional string guild_discord_id = 9;
+  google.protobuf.Timestamp observed_at = 10;
+  google.protobuf.Timestamp occurred_at = 11;
+  optional string message_discord_id = 12;
+  optional string channel_discord_id = 13;
+  google.protobuf.Timestamp sent_at = 14;
+  google.protobuf.Timestamp edited_at = 15;
+  MessageContent content = 16;
+  optional string author_discord_id = 17;
+  optional string webhook_discord_id = 18;
+}
+
+message MessageDiscoveredInHistoryIntegrationEvent {
+  optional string event_id = 1;
+  optional string event_type = 2;
+  optional uint32 event_version = 3;
+  optional string aggregate_id = 4;
+  optional string aggregate_type = 5;
+  optional int64 aggregate_version = 6;
+  google.protobuf.Timestamp accurate_at = 7;
+  optional string source_context = 8;
+  optional string guild_discord_id = 9;
+  google.protobuf.Timestamp observed_at = 10;
+  google.protobuf.Timestamp occurred_at = 11;
+  optional string message_discord_id = 12;
+  optional string channel_discord_id = 13;
+  google.protobuf.Timestamp sent_at = 14;
+  google.protobuf.Timestamp edited_at = 15;
+  MessageContent content = 16;
+  optional string author_discord_id = 17;
+  optional string webhook_discord_id = 18;
+}
+
+message MessageEditedIntegrationEvent {
+  optional string event_id = 1;
+  optional string event_type = 2;
+  optional uint32 event_version = 3;
+  optional string aggregate_id = 4;
+  optional string aggregate_type = 5;
+  optional int64 aggregate_version = 6;
+  google.protobuf.Timestamp accurate_at = 7;
+  optional string source_context = 8;
+  optional string guild_discord_id = 9;
+  google.protobuf.Timestamp observed_at = 10;
+  google.protobuf.Timestamp occurred_at = 11;
+  optional string message_discord_id = 12;
+  optional string channel_discord_id = 13;
+  MessageContent content = 16;
+  optional string author_discord_id = 17;
+}
+
+message MessageDeletedIntegrationEvent {
+  optional string event_id = 1;
+  optional string event_type = 2;
+  optional uint32 event_version = 3;
+  optional string aggregate_id = 4;
+  optional string aggregate_type = 5;
+  optional int64 aggregate_version = 6;
+  google.protobuf.Timestamp accurate_at = 7;
+  optional string source_context = 8;
+  optional string guild_discord_id = 9;
+  google.protobuf.Timestamp observed_at = 10;
+  google.protobuf.Timestamp occurred_at = 11;
+  optional string message_discord_id = 12;
+  optional string channel_discord_id = 13;
+  optional string author_discord_id = 17;
+}

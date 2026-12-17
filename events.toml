@@ -1,0 +1,27 @@
+version = "1.0.0"
+
+[events.v1]
+EmojiReactionsClearedIntegrationEvent = { source_context = "Analytics", event_type = "analytics.reaction.emoji_cleared", aggregate_type = "MessageReactions" }
+EventDeletedIntegrationEvent = { source_context = "Core", event_type = "core.event_deleted", aggregate_type = "Event" }
+MediaStagedIntegrationEvent = { source_context = "Collector", event_type = "media.staged", aggregate_type = "MediaCapture" }
+MediaStoredIntegrationEvent = { source_context = "Analytics", event_type = "media.stored", aggregate_type = "MediaCapture" }
+MessageCreatedIntegrationEvent = { source_context = "Analytics", event_type = "analytics.message.created", aggregate_type = "Message" }
+MessageDeletedIntegrationEvent = { source_context = "Analytics", event_type = "analytics.message.deleted", aggregate_type = "Message" }
+MessageDiscoveredInHistoryIntegrationEvent = { source_context = "Analytics", event_type = "analytics.message.discovered_in_history", aggregate_type = "Message" }
+MessageEditedIntegrationEvent = { source_context = "Analytics", event_type = "analytics.message.edited", aggregate_type = "Message" }
+MessageReactionClosedIntegrationEvent = { source_context = "Analytics", event_type = "analytics.reaction.message_closed", aggregate_type = "MessageReactions" }
+ReactionAddedIntegrationEvent = { source_context = "Analytics", event_type = "analytics.reaction.added", aggregate_type = "MessageReactions" }
+ReactionRemovedIntegrationEvent = { source_context = "Analytics", event_type = "analytics.reaction.removed", aggregate_type = "MessageReactions" }
+ReactionStateSnapshotRecordedIntegrationEvent = { source_context = "Analytics", event_type = "analytics.reaction.snapshot_recorded", aggregate_type = "MessageReactions" }
+ReactionsClearedIntegrationEvent = { source_context = "Analytics", event_type = "analytics.reaction.cleared", aggregate_type = "MessageReactions" }
+StageInstanceDiscoveredIntegrationEvent = { source_context = "Analytics", event_type = "analytics.stage.instance_discovered", aggregate_type = "StageInstance" }
+StageInstanceEndedIntegrationEvent = { source_context = "Analytics", event_type = "analytics.stage.instance_ended", aggregate_type = "StageInstance" }
+StageInstanceStartedIntegrationEvent = { source_context = "Analytics", event_type = "analytics.stage.instance_started", aggregate_type = "StageInstance" }
+StageTopicChangedIntegrationEvent = { source_context = "Analytics", event_type = "analytics.stage.topic_changed", aggregate_type = "StageInstance" }
+VoiceChannelJoinedIntegrationEvent = { source_context = "Analytics", event_type = "analytics.voice.channel_joined", aggregate_type = "MemberVoicePresence" }
+VoiceChannelLeftIntegrationEvent = { source_context = "Analytics", event_type = "analytics.voice.channel_left", aggregate_type = "MemberVoicePresence" }
+VoiceChannelMovedIntegrationEvent = { source_context = "Analytics", event_type = "analytics.voice.channel_moved", aggregate_type = "MemberVoicePresence" }
+VoiceChannelObservationInterruptedIntegrationEvent = { source_context = "Analytics", event_type = "analytics.voice.channel_observation_interrupted", aggregate_type = "MemberVoicePresence" }
+VoiceFlagsChangedIntegrationEvent = { source_context = "Analytics", event_type = "analytics.voice.flags_changed", aggregate_type = "MemberVoicePresence" }
+VoicePresenceDiscoveredIntegrationEvent = { source_context = "Analytics", event_type = "analytics.voice.presence_discovered", aggregate_type = "MemberVoicePresence" }
+VoicePresenceReconciledIntegrationEvent = { source_context = "Analytics", event_type = "analytics.voice.presence_reconciled", aggregate_type = "MemberVoicePresence" }

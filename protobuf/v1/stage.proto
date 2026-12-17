@@ -1,0 +1,72 @@
+syntax = "proto3";
+
+package discord.events.v1;
+
+import "google/protobuf/timestamp.proto";
+
+message StageInstanceDiscoveredIntegrationEvent {
+  optional string event_id = 1;
+  optional string event_type = 2;
+  optional uint32 event_version = 3;
+  optional string aggregate_id = 4;
+  optional string aggregate_type = 5;
+  optional int64 aggregate_version = 6;
+  google.protobuf.Timestamp accurate_at = 7;
+  optional string source_context = 8;
+  optional string guild_discord_id = 9;
+  google.protobuf.Timestamp observed_at = 10;
+  google.protobuf.Timestamp occurred_at = 11;
+  optional string stage_instance_discord_id = 12;
+  optional string channel_discord_id = 13;
+  optional string topic = 14;
+}
+
+message StageInstanceStartedIntegrationEvent {
+  optional string event_id = 1;
+  optional string event_type = 2;
+  optional uint32 event_version = 3;
+  optional string aggregate_id = 4;
+  optional string aggregate_type = 5;
+  optional int64 aggregate_version = 6;
+  google.protobuf.Timestamp accurate_at = 7;
+  optional string source_context = 8;
+  optional string guild_discord_id = 9;
+  google.protobuf.Timestamp observed_at = 10;
+  google.protobuf.Timestamp occurred_at = 11;
+  optional string stage_instance_discord_id = 12;
+  optional string channel_discord_id = 13;
+  optional string topic = 14;
+}
+
+message StageTopicChangedIntegrationEvent {
+  optional string event_id = 1;
+  optional string event_type = 2;
+  optional uint32 event_version = 3;
+  optional string aggregate_id = 4;
+  optional string aggregate_type = 5;
+  optional int64 aggregate_version = 6;
+  google.protobuf.Timestamp accurate_at = 7;
+  optional string source_context = 8;
+  optional string guild_discord_id = 9;
+  google.protobuf.Timestamp observed_at = 10;
+  google.protobuf.Timestamp occurred_at = 11;
+  optional string stage_instance_discord_id = 12;
+  optional string channel_discord_id = 13;
+  optional string topic = 14;
+}
+
+message StageInstanceEndedIntegrationEvent {
+  optional string event_id = 1;
+  optional string event_type = 2;
+  optional uint32 event_version = 3;
+  optional string aggregate_id = 4;
+  optional string aggregate_type = 5;
+  optional int64 aggregate_version = 6;
+  google.protobuf.Timestamp accurate_at = 7;
+  optional string source_context = 8;
+  optional string guild_discord_id = 9;
+  google.protobuf.Timestamp observed_at = 10;
+  google.protobuf.Timestamp occurred_at = 11;
+  optional string stage_instance_discord_id = 12;
+  optional string channel_discord_id = 13;
+}

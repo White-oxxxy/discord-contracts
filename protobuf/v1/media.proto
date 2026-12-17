@@ -1,0 +1,43 @@
+syntax = "proto3";
+
+package discord.events.v1;
+
+import "google/protobuf/timestamp.proto";
+
+message MediaStagedIntegrationEvent {
+  optional string event_id = 1;
+  optional string event_type = 2;
+  optional uint32 event_version = 3;
+  optional string aggregate_id = 4;
+  optional string aggregate_type = 5;
+  optional int64 aggregate_version = 6;
+  google.protobuf.Timestamp accurate_at = 7;
+  optional string source_context = 8;
+  optional string capture_id = 9;
+  optional string guild_id = 10;
+  optional string message_id = 11;
+  optional string source = 12;
+  optional string media_id = 13;
+  optional int64 size_bytes = 14;
+  optional string checksum = 15;
+  optional string observation_id = 16;
+  optional string content_type = 17;
+}
+
+message MediaStoredIntegrationEvent {
+  optional string event_id = 1;
+  optional string event_type = 2;
+  optional uint32 event_version = 3;
+  optional string aggregate_id = 4;
+  optional string aggregate_type = 5;
+  optional int64 aggregate_version = 6;
+  google.protobuf.Timestamp accurate_at = 7;
+  optional string source_context = 8;
+  optional string capture_id = 9;
+  optional string guild_id = 10;
+  optional string message_id = 11;
+  optional string source = 12;
+  optional string media_id = 13;
+  optional int64 size_bytes = 14;
+  optional string checksum = 15;
+}
