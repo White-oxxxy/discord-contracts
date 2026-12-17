@@ -1,0 +1,13 @@
+.DS_Store
+.idea/
+.env
+.dev.env
+AGENTS.md
+
+__pycache__/
+dist/
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/

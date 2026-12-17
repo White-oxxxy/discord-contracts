@@ -1,0 +1,20 @@
+[project]
+name = "discord-contracts"
+version = "0.1.0"
+requires-python = "==3.15.1"
+dependencies = [
+    "protobuf==7.37.0",
+    "protoc-wheel-0==30.2",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "types-protobuf>=7.35.1.20261122",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "--import-mode=importlib --strict-markers"
