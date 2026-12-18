@@ -21,6 +21,9 @@
 | `just unit` | Запускает модульные тесты совместимости схем |
 | `just contract` | Проверяет реальные схемы, каталог и версионирование на временной сборке |
 | `just test` | Запускает все тесты с отчётом о покрытии |
+| `buf lint` | Проверяет схемы по [конфигурации Buf](buf.yaml). Требуется Buf CLI |
+
+Корень модуля Buf — `protobuf/`. В дескрипторах версии 1 закреплены пути `v1/*.proto`. Чтобы сохранить их при сборке, для `protobuf/v1` сделано исключение из правила `PACKAGE_DIRECTORY_MATCH`. Соответствие пакета `discord.events.v1` версии каталога проверяет [build.py](build.py).
 
 `events.pb` содержит FileDescriptorSet. При загрузке в отдельный DescriptorPool сначала зарегистрируйте `google/protobuf/timestamp.proto`. Исходные пути считаются от `protobuf/`. Пакет `discord.events.v1` соответствует `event_version = 1`. В Confluent Schema Registry subject имеет вид `<топик>-discord.events.v1.<имя сообщения>`. ID схемы назначает реестр.
 
