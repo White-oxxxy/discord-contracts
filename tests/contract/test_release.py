@@ -42,3 +42,37 @@ def test_build_from_another_directory(
     output = tmp_path / "output"
     build(None, output=output)
     assert (output / "events.pb").read_bytes() == descriptor
+
+
+@pytest.mark.parametrize("change", ["order", "move", "remove"])
+def test_incompatible_route(
+    release: Path,
+    descriptor: bytes,
+    manifest: Manifest,
+    change: str,
+) -> None:
+    manifest["version"] = "2.0.0"
+    topics = manifest["topics"]
+    route = topics["discord.collector.messages.v1"]
+    if change == "order":
+        route["key_fields"].reverse()
+    elif change == "move":
+        topics["discord.collector.voice.v1"]["events"].append(route["events"].pop())
+    else:
+        del topics["discord.collector.messages.v1"]
+
+    with pytest.raises(ValueError, match="Changed Kafka route"):
+        check_update(release, descriptor, manifest)
+
+
+def test_upgrade_from_unrouted_catalog(
+    tmp_path: Path,
+    release: Path,
+    descriptor: bytes,
+    manifest: Manifest,
+) -> None:
+    previous = (release / "events.lock").read_text().split("[topics.", 1)[0]
+    previous = previous.replace(manifest["version"], "1.4.0", 1)
+    (tmp_path / "events.lock").write_text(previous)
+    (tmp_path / "events.pb").write_bytes(descriptor)
+    check_update(tmp_path, descriptor, manifest)

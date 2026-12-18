@@ -31,3 +31,19 @@ def test_invalid_source_context(source: str) -> None:
     """
     with pytest.raises(ValueError, match="Invalid or missing source_context"):
         _ = parse_catalog(text)
+
+
+@pytest.mark.parametrize(
+    "fields",
+    ["[]", '[""]', '["guild_id", 1]', '["guild_id", "guild_id"]'],
+)
+def test_invalid_partition_key(fields: str) -> None:
+    text = f"""
+    version = "1.5.0"
+    [events.v1]
+    [topics."discord.collector.messages.v1"]
+    key_fields = {fields}
+    events = ["MessageObservedIntegrationEvent"]
+    """
+    with pytest.raises(ValueError, match="key_fields"):
+        _ = parse_catalog(text)

@@ -23,9 +23,15 @@ class EventIdentity(TypedDict):
     aggregate_type: str
 
 
+class Topic(TypedDict):
+    key_fields: list[str]
+    events: list[str]
+
+
 class Catalog(TypedDict):
     version: str
     events: dict[str, dict[str, EventIdentity]]
+    topics: dict[str, Topic]
 
 
 class Manifest(Catalog):
@@ -45,6 +51,18 @@ def _string(table: dict[str, object], key: str) -> str:
     return value
 
 
+def _strings(table: dict[str, object], key: str) -> list[str]:
+    values = table.get(key)
+    if not isinstance(values, list) or not values:
+        raise ValueError(f"Invalid or missing {key}")
+    entries = cast(list[object], values)
+    if not all(isinstance(item, str) and item.strip() for item in entries):
+        raise ValueError(f"Invalid entry in {key}")
+    if len(set(entries)) != len(entries):
+        raise ValueError(f"Duplicate entry in {key}")
+    return cast(list[str], entries)
+
+
 def _catalog(data: dict[str, object]) -> Catalog:
     events: dict[str, dict[str, EventIdentity]] = {}
     for version, group in _table(data.get("events"), "events").items():
@@ -58,7 +76,16 @@ def _catalog(data: dict[str, object]) -> Catalog:
                 event_type=_string(identity, "event_type"),
                 aggregate_type=_string(identity, "aggregate_type"),
             )
-    return Catalog(version=_string(data, "version"), events=events)
+    topics: dict[str, Topic] = {}
+    for topic, value in _table(data.get("topics", {}), "topics").items():
+        table = _table(value, topic)
+        if table.keys() != {"key_fields", "events"}:
+            raise ValueError(f"Invalid topic definition {topic}")
+        topics[topic] = Topic(
+            key_fields=_strings(table, "key_fields"),
+            events=_strings(table, "events"),
+        )
+    return Catalog(version=_string(data, "version"), events=events, topics=topics)
 
 
 def parse_catalog(text: str) -> Catalog:
@@ -123,6 +150,38 @@ def check_catalog(schemas: FileDescriptorSet, catalog: Catalog) -> None:
             keys.add(key)
     if declared:
         raise ValueError(f"Missing events in catalog: {sorted(declared)}")
+    check_topics(schemas, catalog)
+
+
+def check_topics(schemas: FileDescriptorSet, catalog: Catalog) -> None:
+    pending = {
+        (schema.package.split(".")[-1], message.name): message
+        for schema in schemas.file
+        for message in schema.message_type
+        if message.name.endswith("IntegrationEvent")
+    }
+    for topic, route in catalog["topics"].items():
+        match = re.fullmatch(r"discord\.([a-z]+)\.[a-z-]+\.(v[1-9]\d*)", topic)
+        if match is None:
+            raise ValueError(f"Invalid topic {topic}")
+        source, version = match.groups()
+        for name in route["events"]:
+            message = pending.pop((version, name), None)
+            if message is None:
+                raise ValueError(f"Unknown or duplicate route for {version}.{name}")
+            identity = catalog["events"][version][name]
+            if identity["source_context"].lower() != source:
+                raise ValueError(f"Unexpected source for {topic}.{name}")
+            fields = {
+                field.name
+                for field in message.field
+                if field.type == FieldDescriptorProto.TYPE_STRING
+                and field.label != FieldDescriptorProto.LABEL_REPEATED
+            }
+            if not fields.issuperset(route["key_fields"]):
+                raise ValueError(f"Invalid partition key for {topic}.{name}")
+    if pending:
+        raise ValueError(f"Missing routes for {sorted(pending)}")
 
 
 def check_schema(previous: FileDescriptorProto, current: FileDescriptorProto) -> None:
@@ -185,6 +244,15 @@ def check_update(previous: Path, data: bytes, manifest: Manifest) -> None:
         for name, identity in events.items():
             if manifest["events"].get(version, {}).get(name) != identity:
                 raise ValueError(f"Changed event identity {version}.{name}")
+
+    for topic, route in old["topics"].items():
+        updated = manifest["topics"].get(topic)
+        if (
+            updated is None
+            or updated["key_fields"] != route["key_fields"]
+            or not set(route["events"]).issubset(updated["events"])
+        ):
+            raise ValueError(f"Changed Kafka route for {topic}")
 
 
 def build(previous: Path | None, *, output: Path = ROOT / "dist") -> None:

@@ -223,3 +223,35 @@ def test_voice_and_stage_observations(
         assert list(messages["ObservedVoiceFlags"].field) == list(
             messages["VoiceFlags"].field
         )
+
+
+@pytest.mark.parametrize("field", ["message_id", "message_ids", "event_version"])
+def test_invalid_key_fields(
+    schemas: FileDescriptorSet,
+    catalog: Catalog,
+    field: str,
+) -> None:
+    catalog["topics"]["discord.collector.messages.v1"]["key_fields"] = [field]
+    with pytest.raises(ValueError, match="Invalid partition key"):
+        check_catalog(schemas, catalog)
+
+
+def test_missing_route(schemas: FileDescriptorSet, catalog: Catalog) -> None:
+    del catalog["topics"]["discord.collector.voice.v1"]
+    with pytest.raises(ValueError, match="Missing routes"):
+        check_catalog(schemas, catalog)
+
+
+def test_duplicate_route(schemas: FileDescriptorSet, catalog: Catalog) -> None:
+    catalog["topics"]["discord.collector.voice.v1"]["events"].append(
+        "MessageObservedIntegrationEvent"
+    )
+    with pytest.raises(ValueError, match="duplicate route"):
+        check_catalog(schemas, catalog)
+
+
+def test_wrong_topic_owner(schemas: FileDescriptorSet, catalog: Catalog) -> None:
+    topics = catalog["topics"]
+    topics["discord.analytics.voice.v1"] = topics.pop("discord.collector.voice.v1")
+    with pytest.raises(ValueError, match="Unexpected source"):
+        check_catalog(schemas, catalog)
