@@ -3,13 +3,19 @@ from pathlib import Path
 import pytest
 from google.protobuf.descriptor_pb2 import FileDescriptorSet
 
-from build import Manifest, build, read_manifest
+from build import ContractBuilder
+from catalog import Manifest
 
 
 @pytest.fixture(scope="session")
-def release(tmp_path_factory: pytest.TempPathFactory) -> Path:
+def builder() -> ContractBuilder:
+    return ContractBuilder()
+
+
+@pytest.fixture(scope="session")
+def release(builder: ContractBuilder, tmp_path_factory: pytest.TempPathFactory) -> Path:
     directory = tmp_path_factory.mktemp("release")
-    build(None, output=directory)
+    builder.build(output=directory)
     return directory
 
 
@@ -24,5 +30,5 @@ def schemas(descriptor: bytes) -> FileDescriptorSet:
 
 
 @pytest.fixture
-def manifest(release: Path) -> Manifest:
-    return read_manifest(release)
+def manifest(builder: ContractBuilder, release: Path) -> Manifest:
+    return builder.read_manifest(release)

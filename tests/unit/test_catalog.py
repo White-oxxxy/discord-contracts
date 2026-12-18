@@ -1,11 +1,11 @@
 import pytest
 
-from build import parse_catalog
+from build import ContractBuilder
 
 
-def test_events_must_be_a_table() -> None:
+def test_events_must_be_a_table(builder: ContractBuilder) -> None:
     with pytest.raises(TypeError, match="Expected TOML table events"):
-        _ = parse_catalog('version = "1.0.0"\nevents = []')
+        _ = builder.parse_catalog('version = "1.0.0"\nevents = []')
 
 
 @pytest.mark.parametrize(
@@ -15,13 +15,13 @@ def test_events_must_be_a_table() -> None:
         ('version = "1.0.0"\n[events.v1.Example]', "Invalid event identity"),
     ],
 )
-def test_invalid_catalog(text: str, message: str) -> None:
+def test_invalid_catalog(builder: ContractBuilder, text: str, message: str) -> None:
     with pytest.raises(ValueError, match=message):
-        _ = parse_catalog(text)
+        _ = builder.parse_catalog(text)
 
 
 @pytest.mark.parametrize("source", ["42", '""', '"  "'])
-def test_invalid_source_context(source: str) -> None:
+def test_invalid_source_context(builder: ContractBuilder, source: str) -> None:
     text = f"""
     version = "1.0.0"
     [events.v1.Example]
@@ -30,14 +30,14 @@ def test_invalid_source_context(source: str) -> None:
     aggregate_type = "Example"
     """
     with pytest.raises(ValueError, match="Invalid or missing source_context"):
-        _ = parse_catalog(text)
+        _ = builder.parse_catalog(text)
 
 
 @pytest.mark.parametrize(
     "fields",
     ["[]", '[""]', '["guild_id", 1]', '["guild_id", "guild_id"]'],
 )
-def test_invalid_partition_key(fields: str) -> None:
+def test_invalid_partition_key(builder: ContractBuilder, fields: str) -> None:
     text = f"""
     version = "1.5.0"
     [events.v1]
@@ -46,4 +46,4 @@ def test_invalid_partition_key(fields: str) -> None:
     events = ["MessageObservedIntegrationEvent"]
     """
     with pytest.raises(ValueError, match="key_fields"):
-        _ = parse_catalog(text)
+        _ = builder.parse_catalog(text)

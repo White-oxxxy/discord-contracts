@@ -5,17 +5,18 @@ from google.protobuf.descriptor_pb2 import (
     FileDescriptorSet,
 )
 
-from build import ROOT, Catalog, check_catalog, field_contract, parse_catalog
+from build import ContractBuilder
+from catalog import Catalog
 
 
 @pytest.fixture
-def catalog() -> Catalog:
-    return parse_catalog((ROOT / "events.toml").read_text())
+def catalog(builder: ContractBuilder) -> Catalog:
+    return builder.parse_catalog((builder.root / "events.toml").read_text())
 
 
 def metadata(message: DescriptorProto) -> dict[int, FieldDescriptorProto]:
     return {
-        field.number: field_contract(field)
+        field.number: ContractBuilder.field_contract(field)
         for field in message.field
         if field.number <= 8
     }
@@ -35,17 +36,21 @@ def test_v1_event_metadata(schemas: FileDescriptorSet) -> None:
         assert fields == expected, name
 
 
-def test_missing_event(schemas: FileDescriptorSet, catalog: Catalog) -> None:
+def test_missing_event(
+    builder: ContractBuilder, schemas: FileDescriptorSet, catalog: Catalog
+) -> None:
     del catalog["events"]["v1"]["MediaStagedIntegrationEvent"]
     with pytest.raises(ValueError, match="Missing events"):
-        check_catalog(schemas, catalog)
+        builder.check_catalog(schemas, catalog)
 
 
-def test_duplicate_identity(schemas: FileDescriptorSet, catalog: Catalog) -> None:
+def test_duplicate_identity(
+    builder: ContractBuilder, schemas: FileDescriptorSet, catalog: Catalog
+) -> None:
     events = catalog["events"]["v1"]
     events["MediaStoredIntegrationEvent"] = events["MediaStagedIntegrationEvent"]
     with pytest.raises(ValueError, match="Duplicate event key"):
-        check_catalog(schemas, catalog)
+        builder.check_catalog(schemas, catalog)
 
 
 def test_message_observation(schemas: FileDescriptorSet, catalog: Catalog) -> None:
@@ -227,31 +232,38 @@ def test_voice_and_stage_observations(
 
 @pytest.mark.parametrize("field", ["message_id", "message_ids", "event_version"])
 def test_invalid_key_fields(
+    builder: ContractBuilder,
     schemas: FileDescriptorSet,
     catalog: Catalog,
     field: str,
 ) -> None:
     catalog["topics"]["discord.collector.messages.v1"]["key_fields"] = [field]
     with pytest.raises(ValueError, match="Invalid partition key"):
-        check_catalog(schemas, catalog)
+        builder.check_catalog(schemas, catalog)
 
 
-def test_missing_route(schemas: FileDescriptorSet, catalog: Catalog) -> None:
+def test_missing_route(
+    builder: ContractBuilder, schemas: FileDescriptorSet, catalog: Catalog
+) -> None:
     del catalog["topics"]["discord.collector.voice.v1"]
     with pytest.raises(ValueError, match="Missing routes"):
-        check_catalog(schemas, catalog)
+        builder.check_catalog(schemas, catalog)
 
 
-def test_duplicate_route(schemas: FileDescriptorSet, catalog: Catalog) -> None:
+def test_duplicate_route(
+    builder: ContractBuilder, schemas: FileDescriptorSet, catalog: Catalog
+) -> None:
     catalog["topics"]["discord.collector.voice.v1"]["events"].append(
         "MessageObservedIntegrationEvent"
     )
     with pytest.raises(ValueError, match="duplicate route"):
-        check_catalog(schemas, catalog)
+        builder.check_catalog(schemas, catalog)
 
 
-def test_wrong_topic_owner(schemas: FileDescriptorSet, catalog: Catalog) -> None:
+def test_wrong_topic_owner(
+    builder: ContractBuilder, schemas: FileDescriptorSet, catalog: Catalog
+) -> None:
     topics = catalog["topics"]
     topics["discord.analytics.voice.v1"] = topics.pop("discord.collector.voice.v1")
     with pytest.raises(ValueError, match="Unexpected source"):
-        check_catalog(schemas, catalog)
+        builder.check_catalog(schemas, catalog)
