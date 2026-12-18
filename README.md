@@ -1,19 +1,19 @@
 # Контракты Discord
 
-[Схемы Protobuf](protobuf/v1/) задают формат интеграционных событий Kafka. [Каталог](events.toml) связывает имя сообщения с отправителем `source_context`, типом события `event_type` и типом агрегата `aggregate_type`. Сервисы могут использовать разные версии сборки.
+[Схемы Protobuf](src/protobuf/v1/) задают формат интеграционных событий Kafka. [Каталог](src/events.toml) связывает имя сообщения с отправителем `source_context`, типом события `event_type` и типом агрегата `aggregate_type`. Сервисы могут использовать разные версии сборки.
 
 | Схема | Отправитель | Назначение |
 | --- | --- | --- |
-| [message](protobuf/v1/message.proto), [reaction](protobuf/v1/reaction.proto), [voice](protobuf/v1/voice.proto), [stage](protobuf/v1/stage.proto) | Analytics | Уведомления для проекций после записи событий в EventStore |
-| [observation](protobuf/v1/observation.proto) | Collector | Создание сообщения, импорт истории, правка и удаление одного или нескольких сообщений |
-| [reaction_observation](protobuf/v1/reaction_observation.proto) | Collector | Добавление, снятие, очистка и сверка реакций одного сообщения |
-| [voice_observation](protobuf/v1/voice_observation.proto) | Collector | Голосовое состояние участника и прерывание наблюдения |
-| [stage_observation](protobuf/v1/stage_observation.proto) | Collector | Запуск, обнаружение, обновление и завершение эфира |
-| [media](protobuf/v1/media.proto) | Collector | `media.staged` сообщает о доступности файла |
-| [media](protobuf/v1/media.proto) | Analytics | `media.stored` подтверждает проверенную копию файла |
-| [core](protobuf/v1/core.proto) | Core | `core.event_deleted` публикует Analytics от имени Core |
+| [message](src/protobuf/v1/message.proto), [reaction](src/protobuf/v1/reaction.proto), [voice](src/protobuf/v1/voice.proto), [stage](src/protobuf/v1/stage.proto) | Analytics | Уведомления для проекций после записи событий в EventStore |
+| [observation](src/protobuf/v1/observation.proto) | Collector | Создание сообщения, импорт истории, правка и удаление одного или нескольких сообщений |
+| [reaction_observation](src/protobuf/v1/reaction_observation.proto) | Collector | Добавление, снятие, очистка и сверка реакций одного сообщения |
+| [voice_observation](src/protobuf/v1/voice_observation.proto) | Collector | Голосовое состояние участника и прерывание наблюдения |
+| [stage_observation](src/protobuf/v1/stage_observation.proto) | Collector | Запуск, обнаружение, обновление и завершение эфира |
+| [media](src/protobuf/v1/media.proto) | Collector | `media.staged` сообщает о доступности файла |
+| [media](src/protobuf/v1/media.proto) | Analytics | `media.stored` подтверждает проверенную копию файла |
+| [core](src/protobuf/v1/core.proto) | Core | `core.event_deleted` публикует Analytics от имени Core |
 
-[Маршруты Kafka](docs/kafka.md) в сборке 1.5.0 задают семь топиков для 38 типов событий v1. В `events.toml` у каждого топика перечислены сообщения и поля ключа в порядке их кодирования. Дескриптор Protobuf остался тем же, что в сборке 1.4.0.
+[Маршруты Kafka](docs/kafka.md) в сборке 1.5.0 задают семь топиков для 38 типов событий v1. В `src/events.toml` у каждого топика перечислены сообщения и поля ключа в порядке их кодирования. Дескриптор Protobuf остался тем же, что в сборке 1.4.0.
 
 ## Наблюдения Collector
 
@@ -76,7 +76,7 @@
 
 ## Сборка
 
-Нужны [uv](https://docs.astral.sh/uv/) и [just](https://github.com/casey/just). Команды запускаются из корня репозитория. uv подготавливает Python 3.15.1, protoc 30.2 и библиотеку protobuf.
+Нужны [uv](https://docs.astral.sh/uv/) и [just](https://github.com/casey/just). Команды запускаются из корня репозитория. Для прямого запуска сборщика используйте `uv run --locked python -m src.build`. uv подготавливает Python 3.15.1, protoc 30.2 и библиотеку protobuf.
 
 | Команда | Результат |
 | --- | --- |
@@ -88,13 +88,13 @@
 | `just test` | Запускает все тесты с отчётом о покрытии |
 | `buf lint` | Проверяет схемы по [конфигурации Buf](buf.yaml). Требуется Buf CLI |
 
-Корень модуля Buf — `protobuf/`. В дескрипторах версии 1 закреплены пути `v1/*.proto`. Чтобы сохранить их при сборке, для `protobuf/v1` сделано исключение из правила `PACKAGE_DIRECTORY_MATCH`. [ContractBuilder](build.py) проверяет соответствие пакета `discord.events.v1` версии каталога и собирает оба артефакта. Типы данных каталога и манифеста описаны в [types.py](contracts/types.py).
+Корень модуля Buf — `src/protobuf/`. В дескрипторах версии 1 закреплены пути `v1/*.proto`. Чтобы сохранить их при сборке, для `src/protobuf/v1` сделано исключение из правила `PACKAGE_DIRECTORY_MATCH`. [ContractBuilder](src/build.py) проверяет соответствие пакета `discord.events.v1` версии каталога и собирает оба артефакта. Типы данных каталога и манифеста описаны в [types.py](src/types.py).
 
-`events.pb` содержит FileDescriptorSet. При загрузке в отдельный DescriptorPool сначала зарегистрируйте `google/protobuf/timestamp.proto`. Исходные пути считаются от `protobuf/`. Пакет `discord.events.v1` соответствует `event_version = 1`. В Confluent Schema Registry subject имеет вид `<топик>-discord.events.v1.<имя сообщения>`. ID схемы назначает реестр.
+`events.pb` содержит FileDescriptorSet. При загрузке в отдельный DescriptorPool сначала зарегистрируйте `google/protobuf/timestamp.proto`. Исходные пути считаются от `src/protobuf/`. Пакет `discord.events.v1` соответствует `event_version = 1`. В Confluent Schema Registry subject имеет вид `<топик>-discord.events.v1.<имя сообщения>`. ID схемы назначает реестр.
 
 ## Изменение и выпуск
 
-1. Для нового события добавьте сообщение в конец файла и строку в [каталог](events.toml). Назначьте событию один маршрут в разделе `topics`. Сохраняйте пути, пакеты и порядок объявлений. В формате Confluent позиция сообщения в файле входит в заголовок.
+1. Для нового события добавьте сообщение в конец файла и строку в [каталог](src/events.toml). Назначьте событию один маршрут в разделе `topics`. Сохраняйте пути, пакеты и порядок объявлений. В формате Confluent позиция сообщения в файле входит в заголовок.
 2. Добавляйте поля со свободными номерами. При удалении резервируйте номер и имя. Для несовместимого изменения смысла создайте новую версию события в пакете `discord.events.vN` и оставьте старую для чтения.
 3. Поднимите `version` в каталоге. Версия сборки в формате `X.Y.Z` независима от версии события. Запустите `just check` с каталогом предыдущей сборки. Проверка охватывает текущие сообщения верхнего уровня, их поля, резервирования, идентификаторы событий, топики и состав ключей с учётом порядка полей. Изменения смысла и поведение потребителей проверяйте отдельно.
 4. Зафиксируйте схемы и каталог одной ревизией. Для выпуска используйте тег `vX.Y.Z`. Сервисы выбирают ревизию и обновляют оба файла сборки вместе. В [Analytics](https://github.com/White-oxxxy/discord-analytics) для этого есть `just update-contracts`.

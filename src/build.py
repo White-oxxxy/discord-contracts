@@ -15,7 +15,7 @@ from google.protobuf.descriptor_pb2 import (
     FileDescriptorSet,
 )
 
-from contracts.types import Catalog, EventIdentity, Manifest, Topic
+from src.types import Catalog, EventIdentity, Manifest, Topic
 
 
 @dataclass(
@@ -24,13 +24,17 @@ from contracts.types import Catalog, EventIdentity, Manifest, Topic
     kw_only=True,
 )
 class ContractBuilder:
-    root: Path = Path(__file__).resolve().parent
+    root: Path = Path(__file__).resolve().parents[1]
+
+    @property
+    def source(self) -> Path:
+        return self.root / "src"
 
     def build(
         self, previous: Path | None = None, *, output: Path | None = None
     ) -> None:
         data = self._compile_schemas()
-        text = (self.root / "events.toml").read_text()
+        text = (self.source / "events.toml").read_text()
         catalog = self.parse_catalog(text)
         self.check_catalog(FileDescriptorSet.FromString(data), catalog)
         checksum = sha256(data).hexdigest()
@@ -44,7 +48,7 @@ class ContractBuilder:
         _ = (output / "events.lock").write_text(f'sha256 = "{checksum}"\n{text}')
 
     def _compile_schemas(self) -> bytes:
-        root = self.root / "protobuf"
+        root = self.source / "protobuf"
         with TemporaryDirectory() as directory:
             output = Path(directory) / "events.pb"
             _ = subprocess.run(

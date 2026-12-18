@@ -3,8 +3,8 @@ from shutil import copytree
 
 import pytest
 
-from build import ContractBuilder
-from contracts.types import Manifest
+from src.build import ContractBuilder
+from src.types import Manifest
 
 
 def test_existing_release(
@@ -92,9 +92,10 @@ def test_upgrade_from_unrouted_catalog(
 def test_build_from_custom_root(
     builder: ContractBuilder, tmp_path: Path, release: Path
 ) -> None:
-    _ = copytree(builder.root / "protobuf", tmp_path / "protobuf")
-    catalog = (builder.root / "events.toml").read_text()
-    _ = (tmp_path / "events.toml").write_text(catalog)
+    source = tmp_path / "src"
+    _ = copytree(builder.source / "protobuf", source / "protobuf")
+    catalog = (builder.source / "events.toml").read_text()
+    _ = (source / "events.toml").write_text(catalog)
     ContractBuilder(root=tmp_path).build(previous=release)
     for artifact in ("events.pb", "events.lock"):
         assert (tmp_path / "dist" / artifact).read_bytes() == (

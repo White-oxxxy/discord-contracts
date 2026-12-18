@@ -3,7 +3,7 @@ from copy import deepcopy
 import pytest
 from google.protobuf.descriptor_pb2 import FieldDescriptorProto, FileDescriptorProto
 
-from build import ContractBuilder
+from src.build import ContractBuilder
 
 
 @pytest.fixture

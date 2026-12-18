@@ -5,13 +5,13 @@ from google.protobuf.descriptor_pb2 import (
     FileDescriptorSet,
 )
 
-from build import ContractBuilder
-from contracts.types import Catalog
+from src.build import ContractBuilder
+from src.types import Catalog
 
 
 @pytest.fixture
 def catalog(builder: ContractBuilder) -> Catalog:
-    return builder.parse_catalog((builder.root / "events.toml").read_text())
+    return builder.parse_catalog((builder.source / "events.toml").read_text())
 
 
 def metadata(message: DescriptorProto) -> dict[int, FieldDescriptorProto]:

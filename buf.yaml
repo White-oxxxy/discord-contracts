@@ -1,9 +1,9 @@
 version: v2
 modules:
-  - path: protobuf
+  - path: src/protobuf
 lint:
   use:
     - STANDARD
   ignore_only:
     PACKAGE_DIRECTORY_MATCH:
-      - protobuf/v1
+      - src/protobuf/v1

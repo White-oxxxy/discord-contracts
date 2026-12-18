@@ -2,12 +2,12 @@ default:
     @just --list
 
 build previous="":
-    uv run --locked python build.py "{{ previous }}"
+    uv run --locked python -m src.build "{{ previous }}"
 
 check previous="": (build previous) test
 
 test:
-    uv run --locked pytest --cov=build
+    uv run --locked pytest --cov=src
 
 unit:
     uv run --locked pytest tests/unit

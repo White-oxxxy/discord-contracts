@@ -1,5 +1,5 @@
 {
-  "include": ["build.py", "tests"],
+  "include": ["src", "tests"],
   "typeCheckingMode": "strict",
   "pythonVersion": "3.15",
   "venvPath": ".",

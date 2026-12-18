@@ -1,6 +1,6 @@
 import pytest
 
-from build import ContractBuilder
+from src.build import ContractBuilder
 
 
 def test_events_must_be_a_table(builder: ContractBuilder) -> None:
