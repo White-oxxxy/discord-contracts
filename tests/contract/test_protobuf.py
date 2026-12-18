@@ -6,7 +6,7 @@ from google.protobuf.descriptor_pb2 import (
 )
 
 from build import ContractBuilder
-from catalog import Catalog
+from contracts.types import Catalog
 
 
 @pytest.fixture

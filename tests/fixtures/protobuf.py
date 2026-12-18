@@ -4,7 +4,7 @@ import pytest
 from google.protobuf.descriptor_pb2 import FileDescriptorSet
 
 from build import ContractBuilder
-from catalog import Manifest
+from contracts.types import Manifest
 
 
 @pytest.fixture(scope="session")

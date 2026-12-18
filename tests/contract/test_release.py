@@ -4,7 +4,7 @@ from shutil import copytree
 import pytest
 
 from build import ContractBuilder
-from catalog import Manifest
+from contracts.types import Manifest
 
 
 def test_existing_release(

@@ -15,7 +15,7 @@ from google.protobuf.descriptor_pb2 import (
     FileDescriptorSet,
 )
 
-from catalog import Catalog, EventIdentity, Manifest, Topic
+from contracts.types import Catalog, EventIdentity, Manifest, Topic
 
 
 @dataclass(
