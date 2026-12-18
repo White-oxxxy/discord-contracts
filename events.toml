@@ -1,6 +1,7 @@
-version = "1.2.0"
+version = "1.3.0"
 
 [events.v1]
+EmojiReactionClearObservedIntegrationEvent = { source_context = "Collector", event_type = "reaction.emoji_cleared", aggregate_type = "DiscordObservation" }
 EmojiReactionsClearedIntegrationEvent = { source_context = "Analytics", event_type = "analytics.reaction.emoji_cleared", aggregate_type = "MessageReactions" }
 EventDeletedIntegrationEvent = { source_context = "Core", event_type = "core.event_deleted", aggregate_type = "Event" }
 MediaStagedIntegrationEvent = { source_context = "Collector", event_type = "media.staged", aggregate_type = "MediaCapture" }
@@ -15,7 +16,11 @@ MessageReactionClosedIntegrationEvent = { source_context = "Analytics", event_ty
 MessageUpdateObservedIntegrationEvent = { source_context = "Collector", event_type = "message.updated", aggregate_type = "DiscordObservation" }
 MessagesBulkDeletionObservedIntegrationEvent = { source_context = "Collector", event_type = "messages.bulk_deleted", aggregate_type = "DiscordObservation" }
 ReactionAddedIntegrationEvent = { source_context = "Analytics", event_type = "analytics.reaction.added", aggregate_type = "MessageReactions" }
+ReactionAdditionObservedIntegrationEvent = { source_context = "Collector", event_type = "reaction.added", aggregate_type = "DiscordObservation" }
+ReactionClearObservedIntegrationEvent = { source_context = "Collector", event_type = "reaction.cleared", aggregate_type = "DiscordObservation" }
+ReactionRemovalObservedIntegrationEvent = { source_context = "Collector", event_type = "reaction.removed", aggregate_type = "DiscordObservation" }
 ReactionRemovedIntegrationEvent = { source_context = "Analytics", event_type = "analytics.reaction.removed", aggregate_type = "MessageReactions" }
+ReactionSnapshotObservedIntegrationEvent = { source_context = "Collector", event_type = "reaction.snapshot", aggregate_type = "DiscordObservation" }
 ReactionStateSnapshotRecordedIntegrationEvent = { source_context = "Analytics", event_type = "analytics.reaction.snapshot_recorded", aggregate_type = "MessageReactions" }
 ReactionsClearedIntegrationEvent = { source_context = "Analytics", event_type = "analytics.reaction.cleared", aggregate_type = "MessageReactions" }
 StageInstanceDiscoveredIntegrationEvent = { source_context = "Analytics", event_type = "analytics.stage.instance_discovered", aggregate_type = "StageInstance" }

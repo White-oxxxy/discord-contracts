@@ -110,3 +110,51 @@ def test_gateway_message_observation(
     if "message_ids" in fields:
         assert fields["message_ids"].label == FieldDescriptorProto.LABEL_REPEATED
         assert fields["message_ids"].type == FieldDescriptorProto.TYPE_STRING
+
+
+@pytest.mark.parametrize(
+    ("name", "event_type", "specific_fields"),
+    [
+        (
+            "ReactionAdditionObservedIntegrationEvent",
+            "reaction.added",
+            {"reaction", "message_author_id"},
+        ),
+        ("ReactionRemovalObservedIntegrationEvent", "reaction.removed", {"reaction"}),
+        ("ReactionClearObservedIntegrationEvent", "reaction.cleared", set[str]()),
+        (
+            "EmojiReactionClearObservedIntegrationEvent",
+            "reaction.emoji_cleared",
+            {"emoji_key"},
+        ),
+        (
+            "ReactionSnapshotObservedIntegrationEvent",
+            "reaction.snapshot",
+            {"reactions", "complete"},
+        ),
+    ],
+)
+def test_reaction_observations(
+    schemas: FileDescriptorSet,
+    catalog: Catalog,
+    name: str,
+    event_type: str,
+    specific_fields: set[str],
+) -> None:
+    messages = {
+        message.name: message
+        for schema in schemas.file
+        for message in schema.message_type
+    }
+    fields = {field.name: field for field in messages[name].field}
+    common = messages["MessageObservedIntegrationEvent"].field[:14]
+    assert [fields[field.name] for field in common] == list(common)
+    assert fields.keys() - {field.name for field in common} == specific_fields
+    assert catalog["events"]["v1"][name] == {
+        "source_context": "Collector",
+        "event_type": event_type,
+        "aggregate_type": "DiscordObservation",
+    }
+    if "complete" in fields:
+        assert fields["complete"].proto3_optional
+        assert fields["reactions"].label == FieldDescriptorProto.LABEL_REPEATED

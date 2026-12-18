@@ -6,11 +6,26 @@
 | --- | --- | --- |
 | [message](protobuf/v1/message.proto), [reaction](protobuf/v1/reaction.proto), [voice](protobuf/v1/voice.proto), [stage](protobuf/v1/stage.proto) | Analytics | Уведомления для проекций после записи событий в EventStore |
 | [observation](protobuf/v1/observation.proto) | Collector | Создание сообщения, импорт истории, правка и удаление одного или нескольких сообщений |
+| [reaction_observation](protobuf/v1/reaction_observation.proto) | Collector | Добавление, снятие, очистка и сверка реакций одного сообщения |
 | [media](protobuf/v1/media.proto) | Collector | `media.staged` сообщает о доступности файла |
 | [media](protobuf/v1/media.proto) | Analytics | `media.stored` подтверждает проверенную копию файла |
 | [core](protobuf/v1/core.proto) | Core | `core.event_deleted` публикует Analytics от имени Core |
 
 ## Наблюдения Collector
+
+### Реакции
+
+Сборка 1.3.0 добавляет пять событий версии 1. Общие поля идентифицируют наблюдение и сообщение в канале сервера. Для [событий Gateway](https://docs.discord.com/developers/events/gateway-events#message-reaction-add) источник равен `gateway`. Collector передаёт время наблюдения в `observed_at` и `accurate_at`. Время действия пользователя неизвестно.
+
+| Событие | Данные |
+| --- | --- |
+| `reaction.added` | Ключ реакции и необязательный `message_author_id` |
+| `reaction.removed` | Ключ реакции |
+| `reaction.cleared` | Все реакции сообщения |
+| `reaction.emoji_cleared` | Все реакции сообщения с заданным `emoji_key` |
+| `reaction.snapshot` | Полный список ключей для сообщения, `complete=true` и `source=reconciliation` |
+
+Ключ состоит из `user_id`, `emoji_key` и `reaction_type` (`normal` или `burst`). Для `custom` передаётся строковый ID эмодзи, для `unicode` сохраняется исходная последовательность символов. Снимок с повторяющимися ключами или без явного подтверждения полноты отклоняется. Пустой подтверждённый снимок означает отсутствие активных реакций.
 
 ### Правка и удаление сообщений
 
