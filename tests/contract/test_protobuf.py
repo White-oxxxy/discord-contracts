@@ -158,3 +158,68 @@ def test_reaction_observations(
     if "complete" in fields:
         assert fields["complete"].proto3_optional
         assert fields["reactions"].label == FieldDescriptorProto.LABEL_REPEATED
+
+
+@pytest.mark.parametrize(
+    ("name", "event_type", "specific_fields"),
+    [
+        (
+            "VoiceStateObservedIntegrationEvent",
+            "voice.state_observed",
+            ("user_id", "connected", "channel_id", "flags"),
+        ),
+        (
+            "VoiceObservationInterruptedIntegrationEvent",
+            "voice.observation_interrupted",
+            ("user_id",),
+        ),
+        (
+            "StageInstanceObservedIntegrationEvent",
+            "stage.instance_observed",
+            ("channel_id", "stage_instance_id", "topic"),
+        ),
+        (
+            "StageUpdateObservedIntegrationEvent",
+            "stage.updated",
+            ("channel_id", "stage_instance_id", "topic"),
+        ),
+        (
+            "StageDeletionObservedIntegrationEvent",
+            "stage.deleted",
+            ("channel_id", "stage_instance_id"),
+        ),
+    ],
+)
+def test_voice_and_stage_observations(
+    schemas: FileDescriptorSet,
+    catalog: Catalog,
+    name: str,
+    event_type: str,
+    specific_fields: tuple[str, ...],
+) -> None:
+    messages = {
+        message.name: message
+        for schema in schemas.file
+        for message in schema.message_type
+    }
+    fields = messages[name].field
+    assert list(fields[:12]) == list(
+        messages["MessageObservedIntegrationEvent"].field[:12]
+    )
+    assert [(field.number, field.name) for field in fields[12:]] == list(
+        enumerate(specific_fields, 13)
+    )
+    assert catalog["events"]["v1"][name] == {
+        "source_context": "Collector",
+        "event_type": event_type,
+        "aggregate_type": "DiscordObservation",
+    }
+    if "connected" in specific_fields:
+        assert (
+            fields[13].proto3_optional
+            and fields[13].type == FieldDescriptorProto.TYPE_BOOL
+        )
+        assert fields[15].type_name == ".discord.events.v1.ObservedVoiceFlags"
+        assert list(messages["ObservedVoiceFlags"].field) == list(
+            messages["VoiceFlags"].field
+        )

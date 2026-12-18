@@ -1,4 +1,4 @@
-version = "1.3.0"
+version = "1.4.0"
 
 [events.v1]
 EmojiReactionClearObservedIntegrationEvent = { source_context = "Collector", event_type = "reaction.emoji_cleared", aggregate_type = "DiscordObservation" }
@@ -23,14 +23,19 @@ ReactionRemovedIntegrationEvent = { source_context = "Analytics", event_type = "
 ReactionSnapshotObservedIntegrationEvent = { source_context = "Collector", event_type = "reaction.snapshot", aggregate_type = "DiscordObservation" }
 ReactionStateSnapshotRecordedIntegrationEvent = { source_context = "Analytics", event_type = "analytics.reaction.snapshot_recorded", aggregate_type = "MessageReactions" }
 ReactionsClearedIntegrationEvent = { source_context = "Analytics", event_type = "analytics.reaction.cleared", aggregate_type = "MessageReactions" }
+StageDeletionObservedIntegrationEvent = { source_context = "Collector", event_type = "stage.deleted", aggregate_type = "DiscordObservation" }
 StageInstanceDiscoveredIntegrationEvent = { source_context = "Analytics", event_type = "analytics.stage.instance_discovered", aggregate_type = "StageInstance" }
 StageInstanceEndedIntegrationEvent = { source_context = "Analytics", event_type = "analytics.stage.instance_ended", aggregate_type = "StageInstance" }
+StageInstanceObservedIntegrationEvent = { source_context = "Collector", event_type = "stage.instance_observed", aggregate_type = "DiscordObservation" }
 StageInstanceStartedIntegrationEvent = { source_context = "Analytics", event_type = "analytics.stage.instance_started", aggregate_type = "StageInstance" }
 StageTopicChangedIntegrationEvent = { source_context = "Analytics", event_type = "analytics.stage.topic_changed", aggregate_type = "StageInstance" }
+StageUpdateObservedIntegrationEvent = { source_context = "Collector", event_type = "stage.updated", aggregate_type = "DiscordObservation" }
 VoiceChannelJoinedIntegrationEvent = { source_context = "Analytics", event_type = "analytics.voice.channel_joined", aggregate_type = "MemberVoicePresence" }
 VoiceChannelLeftIntegrationEvent = { source_context = "Analytics", event_type = "analytics.voice.channel_left", aggregate_type = "MemberVoicePresence" }
 VoiceChannelMovedIntegrationEvent = { source_context = "Analytics", event_type = "analytics.voice.channel_moved", aggregate_type = "MemberVoicePresence" }
 VoiceChannelObservationInterruptedIntegrationEvent = { source_context = "Analytics", event_type = "analytics.voice.channel_observation_interrupted", aggregate_type = "MemberVoicePresence" }
 VoiceFlagsChangedIntegrationEvent = { source_context = "Analytics", event_type = "analytics.voice.flags_changed", aggregate_type = "MemberVoicePresence" }
+VoiceObservationInterruptedIntegrationEvent = { source_context = "Collector", event_type = "voice.observation_interrupted", aggregate_type = "DiscordObservation" }
 VoicePresenceDiscoveredIntegrationEvent = { source_context = "Analytics", event_type = "analytics.voice.presence_discovered", aggregate_type = "MemberVoicePresence" }
 VoicePresenceReconciledIntegrationEvent = { source_context = "Analytics", event_type = "analytics.voice.presence_reconciled", aggregate_type = "MemberVoicePresence" }
+VoiceStateObservedIntegrationEvent = { source_context = "Collector", event_type = "voice.state_observed", aggregate_type = "DiscordObservation" }

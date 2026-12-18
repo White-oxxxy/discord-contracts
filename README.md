@@ -7,11 +7,27 @@
 | [message](protobuf/v1/message.proto), [reaction](protobuf/v1/reaction.proto), [voice](protobuf/v1/voice.proto), [stage](protobuf/v1/stage.proto) | Analytics | Уведомления для проекций после записи событий в EventStore |
 | [observation](protobuf/v1/observation.proto) | Collector | Создание сообщения, импорт истории, правка и удаление одного или нескольких сообщений |
 | [reaction_observation](protobuf/v1/reaction_observation.proto) | Collector | Добавление, снятие, очистка и сверка реакций одного сообщения |
+| [voice_observation](protobuf/v1/voice_observation.proto) | Collector | Голосовое состояние участника и прерывание наблюдения |
+| [stage_observation](protobuf/v1/stage_observation.proto) | Collector | Запуск, обнаружение, обновление и завершение эфира |
 | [media](protobuf/v1/media.proto) | Collector | `media.staged` сообщает о доступности файла |
 | [media](protobuf/v1/media.proto) | Analytics | `media.stored` подтверждает проверенную копию файла |
 | [core](protobuf/v1/core.proto) | Core | `core.event_deleted` публикует Analytics от имени Core |
 
 ## Наблюдения Collector
+
+### Голос и Stage
+
+Сборка 1.4.0 добавляет пять входящих в Analytics контрактов версии 1. В них `observed_at` и `accurate_at` равны времени наблюдения Collector. Для прерывания используется граница начала пропуска. У событий Gateway нет точного времени действия.
+
+| Событие | Источник и полезная нагрузка |
+| --- | --- |
+| `voice.state_observed` | `gateway` для обновления, `reconciliation` для сверки. Один `user_id` на сервере. Обязателен явный признак `connected` |
+| `voice.observation_interrupted` | `gateway`. Затронутый участник и начало разрыва без утверждения о выходе |
+| `stage.instance_observed` | `gateway` при запуске или `reconciliation` при обнаружении. Обязательна тема эфира |
+| `stage.updated` | `gateway`. Текущая тема после обновления экземпляра |
+| `stage.deleted` | `gateway`. Завершение экземпляра без темы |
+
+При `connected=true` обязательны `channel_id` и все пять флагов, включая явные значения `false`. При `connected=false` канал и флаги отсутствуют. Отсутствие самого признака `connected` считается ошибкой. Во всех событиях Stage передаются `guild_id`, `channel_id` и `stage_instance_id`. Два эфира в одном канале различаются по ID экземпляра.
 
 ### Реакции
 
