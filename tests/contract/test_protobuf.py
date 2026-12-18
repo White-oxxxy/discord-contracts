@@ -46,3 +46,67 @@ def test_duplicate_identity(schemas: FileDescriptorSet, catalog: Catalog) -> Non
     events["MediaStoredIntegrationEvent"] = events["MediaStagedIntegrationEvent"]
     with pytest.raises(ValueError, match="Duplicate event key"):
         check_catalog(schemas, catalog)
+
+
+def test_message_observation(schemas: FileDescriptorSet, catalog: Catalog) -> None:
+    schema = next(file for file in schemas.file if file.name == "v1/observation.proto")
+    messages = {message.name: message for message in schema.message_type}
+    event = messages["MessageObservedIntegrationEvent"]
+    assert catalog["events"]["v1"][event.name] == {
+        "source_context": "Collector",
+        "event_type": "message.observed",
+        "aggregate_type": "DiscordObservation",
+    }
+    fields = {field.name: field for field in event.field}
+    for name in ("guild_id", "channel_id", "message_id", "author_id", "webhook_id"):
+        assert fields[name].type == FieldDescriptorProto.TYPE_STRING
+        assert fields[name].proto3_optional
+    content = {field.name: field for field in messages["ObservedContent"].field}
+    assert content["text"].proto3_optional
+    assert content["media"].type_name == ".discord.events.v1.ObservedMediaList"
+    assert {field.name for field in messages["ObservedMedia"].field} == {
+        "media_id",
+        "kind",
+        "source",
+        "filename",
+        "content_type",
+    }
+
+
+@pytest.mark.parametrize(
+    ("name", "event_type", "specific_fields"),
+    [
+        (
+            "MessageUpdateObservedIntegrationEvent",
+            "message.updated",
+            {"message_id", "edited_at", "author_id", "content"},
+        ),
+        ("MessageDeletionObservedIntegrationEvent", "message.deleted", {"message_id"}),
+        (
+            "MessagesBulkDeletionObservedIntegrationEvent",
+            "messages.bulk_deleted",
+            {"message_ids"},
+        ),
+    ],
+)
+def test_gateway_message_observation(
+    schemas: FileDescriptorSet,
+    catalog: Catalog,
+    name: str,
+    event_type: str,
+    specific_fields: set[str],
+) -> None:
+    schema = next(file for file in schemas.file if file.name == "v1/observation.proto")
+    messages = {message.name: message for message in schema.message_type}
+    assert catalog["events"]["v1"][name] == {
+        "source_context": "Collector",
+        "event_type": event_type,
+        "aggregate_type": "DiscordObservation",
+    }
+    fields = {field.name: field for field in messages[name].field}
+    common = messages["MessageObservedIntegrationEvent"].field[:13]
+    assert [fields[field.name] for field in common] == list(common)
+    assert fields.keys() - {field.name for field in common} == specific_fields
+    if "message_ids" in fields:
+        assert fields["message_ids"].label == FieldDescriptorProto.LABEL_REPEATED
+        assert fields["message_ids"].type == FieldDescriptorProto.TYPE_STRING

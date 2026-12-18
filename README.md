@@ -5,9 +5,41 @@
 | Схема | Отправитель | Назначение |
 | --- | --- | --- |
 | [message](protobuf/v1/message.proto), [reaction](protobuf/v1/reaction.proto), [voice](protobuf/v1/voice.proto), [stage](protobuf/v1/stage.proto) | Analytics | Уведомления для проекций после записи событий в EventStore |
+| [observation](protobuf/v1/observation.proto) | Collector | Создание сообщения, импорт истории, правка и удаление одного или нескольких сообщений |
 | [media](protobuf/v1/media.proto) | Collector | `media.staged` сообщает о доступности файла |
 | [media](protobuf/v1/media.proto) | Analytics | `media.stored` подтверждает проверенную копию файла |
 | [core](protobuf/v1/core.proto) | Core | `core.event_deleted` публикует Analytics от имени Core |
+
+## Наблюдения Collector
+
+### Правка и удаление сообщений
+
+Сборка 1.2.0 добавляет три входных события версии 1 из [Discord Gateway](https://docs.discord.com/developers/events/gateway-events#message-update). Для всех трёх `source` равен `gateway`. Они используют те же поля идентификации наблюдения, сервера и канала, что и `message.observed`.
+
+| Событие | Данные Discord |
+| --- | --- |
+| `message.updated` | `message_id`, необязательные `edited_at`, `author_id` и `content`. Для правки нужна отметка времени или доступная часть содержимого. Присутствие текста и медиа определяется независимо |
+| `message.deleted` | `message_id`. Время удаления и исполнитель неизвестны |
+| `messages.bulk_deleted` | Непустой список строковых `message_ids`. Одно наблюдение и один `event_id` на всю пачку |
+
+### Создание и импорт
+
+В сборке 1.1.0 добавлен `discord.events.v1.MessageObservedIntegrationEvent`. Ключ каталога — `Collector / message.observed / 1`. В отличие от уведомлений Analytics, наблюдение описывает данные, полученные от Discord до записи в EventStore.
+
+| Поля | Семантика версии 1 |
+| --- | --- |
+| `event_id`, `observation_id` | Отдельные UUID публикации и исходного наблюдения. При повторной доставке сохраняются оба |
+| `aggregate_type`, `aggregate_id` | `DiscordObservation` и строка `observation_id`. Версия агрегата отсутствует |
+| `source`, `observed_at`, `accurate_at` | `gateway` либо `history`. Оба времени равны времени приёма Collector |
+| `guild_id`, `channel_id`, `message_id` | Обязательные строковые Discord ID. Для ветки передаётся её собственный ID |
+| `sent_at`, `edited_at` | Время отправки по Discord и необязательная отметка последней правки |
+| `message_type` | Обязательное числовое значение Discord, включая 0 и неизвестные типы |
+| `author_id`, `author_is_bot`, `webhook_id` | Для вебхука используется только его ID. Для пользователя и бота передаются ID автора и признак бота |
+| `content.text`, `content.media` | Отсутствие означает, что часть не наблюдалась. Пустая строка и присутствующая обёртка с пустым списком означают подтверждённую пустоту. Если обе части недоступны, отсутствует весь `content` |
+
+`ObservedMedia` хранит ID вложения или стикера, источник, вид и необязательные имя файла и MIME-тип. Копирование подтверждается отдельно через `media.staged`. Временные URL вложений в схему не входят.
+
+В уведомлениях Analytics о создании и обнаружении в истории добавлены необязательные `message_type` и `author_is_bot`. Для старых событий оба признака могут быть неизвестны.
 
 ## Сборка
 

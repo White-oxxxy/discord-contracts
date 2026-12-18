@@ -1,4 +1,4 @@
-version = "1.0.0"
+version = "1.2.0"
 
 [events.v1]
 EmojiReactionsClearedIntegrationEvent = { source_context = "Analytics", event_type = "analytics.reaction.emoji_cleared", aggregate_type = "MessageReactions" }
@@ -7,9 +7,13 @@ MediaStagedIntegrationEvent = { source_context = "Collector", event_type = "medi
 MediaStoredIntegrationEvent = { source_context = "Analytics", event_type = "media.stored", aggregate_type = "MediaCapture" }
 MessageCreatedIntegrationEvent = { source_context = "Analytics", event_type = "analytics.message.created", aggregate_type = "Message" }
 MessageDeletedIntegrationEvent = { source_context = "Analytics", event_type = "analytics.message.deleted", aggregate_type = "Message" }
+MessageDeletionObservedIntegrationEvent = { source_context = "Collector", event_type = "message.deleted", aggregate_type = "DiscordObservation" }
 MessageDiscoveredInHistoryIntegrationEvent = { source_context = "Analytics", event_type = "analytics.message.discovered_in_history", aggregate_type = "Message" }
 MessageEditedIntegrationEvent = { source_context = "Analytics", event_type = "analytics.message.edited", aggregate_type = "Message" }
+MessageObservedIntegrationEvent = { source_context = "Collector", event_type = "message.observed", aggregate_type = "DiscordObservation" }
 MessageReactionClosedIntegrationEvent = { source_context = "Analytics", event_type = "analytics.reaction.message_closed", aggregate_type = "MessageReactions" }
+MessageUpdateObservedIntegrationEvent = { source_context = "Collector", event_type = "message.updated", aggregate_type = "DiscordObservation" }
+MessagesBulkDeletionObservedIntegrationEvent = { source_context = "Collector", event_type = "messages.bulk_deleted", aggregate_type = "DiscordObservation" }
 ReactionAddedIntegrationEvent = { source_context = "Analytics", event_type = "analytics.reaction.added", aggregate_type = "MessageReactions" }
 ReactionRemovedIntegrationEvent = { source_context = "Analytics", event_type = "analytics.reaction.removed", aggregate_type = "MessageReactions" }
 ReactionStateSnapshotRecordedIntegrationEvent = { source_context = "Analytics", event_type = "analytics.reaction.snapshot_recorded", aggregate_type = "MessageReactions" }

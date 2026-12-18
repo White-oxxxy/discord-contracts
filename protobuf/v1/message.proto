@@ -41,6 +41,8 @@ message MessageCreatedIntegrationEvent {
   MessageContent content = 16;
   optional string author_discord_id = 17;
   optional string webhook_discord_id = 18;
+  optional uint32 message_type = 19;
+  optional bool author_is_bot = 20;
 }
 
 message MessageDiscoveredInHistoryIntegrationEvent {
@@ -62,6 +64,8 @@ message MessageDiscoveredInHistoryIntegrationEvent {
   MessageContent content = 16;
   optional string author_discord_id = 17;
   optional string webhook_discord_id = 18;
+  optional uint32 message_type = 19;
+  optional bool author_is_bot = 20;
 }
 
 message MessageEditedIntegrationEvent {
