@@ -1,0 +1,46 @@
+syntax = "proto3";
+
+package discord.events.v1;
+
+import "google/protobuf/timestamp.proto";
+
+message GuildMemberSyncStartedIntegrationEvent {
+  optional string event_id = 1;
+  optional string event_type = 2;
+  optional uint32 event_version = 3;
+  optional string aggregate_id = 4;
+  optional string aggregate_type = 5;
+  optional int64 aggregate_version = 6;
+  google.protobuf.Timestamp accurate_at = 7;
+  optional string source_context = 8;
+  optional string guild_id = 9;
+  google.protobuf.Timestamp started_at = 10;
+}
+
+message GuildMemberSyncCompletedIntegrationEvent {
+  optional string event_id = 1;
+  optional string event_type = 2;
+  optional uint32 event_version = 3;
+  optional string aggregate_id = 4;
+  optional string aggregate_type = 5;
+  optional int64 aggregate_version = 6;
+  google.protobuf.Timestamp accurate_at = 7;
+  optional string source_context = 8;
+  optional string guild_id = 9;
+  google.protobuf.Timestamp finished_at = 10;
+  optional uint32 member_count = 11;
+}
+
+message GuildMemberSyncFailedIntegrationEvent {
+  optional string event_id = 1;
+  optional string event_type = 2;
+  optional uint32 event_version = 3;
+  optional string aggregate_id = 4;
+  optional string aggregate_type = 5;
+  optional int64 aggregate_version = 6;
+  google.protobuf.Timestamp accurate_at = 7;
+  optional string source_context = 8;
+  optional string guild_id = 9;
+  google.protobuf.Timestamp finished_at = 10;
+  optional string failure_code = 11;
+}

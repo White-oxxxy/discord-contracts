@@ -1,0 +1,38 @@
+syntax = "proto3";
+
+package discord.events.v1;
+
+import "google/protobuf/timestamp.proto";
+
+message GuildChannelSnapshotIntegrationEvent {
+  optional string event_id = 1;
+  optional string event_type = 2;
+  optional uint32 event_version = 3;
+  optional string aggregate_id = 4;
+  optional string aggregate_type = 5;
+  optional int64 aggregate_version = 6;
+  google.protobuf.Timestamp accurate_at = 7;
+  optional string source_context = 8;
+  optional string guild_id = 9;
+  optional string channel_id = 10;
+  google.protobuf.Timestamp valid_from = 11;
+  optional uint32 channel_type = 12;
+  optional string parent_id = 13;
+  optional string name = 14;
+  optional bool archived = 15;
+  google.protobuf.Timestamp channel_created_at = 16;
+}
+
+message GuildChannelDeletedIntegrationEvent {
+  optional string event_id = 1;
+  optional string event_type = 2;
+  optional uint32 event_version = 3;
+  optional string aggregate_id = 4;
+  optional string aggregate_type = 5;
+  optional int64 aggregate_version = 6;
+  google.protobuf.Timestamp accurate_at = 7;
+  optional string source_context = 8;
+  optional string guild_id = 9;
+  optional string channel_id = 10;
+  google.protobuf.Timestamp valid_from = 11;
+}

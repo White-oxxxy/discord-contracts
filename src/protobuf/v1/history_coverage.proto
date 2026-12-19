@@ -1,0 +1,53 @@
+syntax = "proto3";
+
+package discord.events.v1;
+
+import "google/protobuf/timestamp.proto";
+
+message HistoryGapInterval {
+  google.protobuf.Timestamp start_at = 1;
+  google.protobuf.Timestamp end_at = 2;
+}
+
+message HistoryGap {
+  optional string gap_id = 1;
+  optional string reason = 2;
+  optional string status = 3;
+  google.protobuf.Timestamp opened_at = 4;
+  google.protobuf.Timestamp resumed_at = 5;
+  repeated HistoryGapInterval remaining = 6;
+}
+
+message CollectionCoverageChangedIntegrationEvent {
+  optional string event_id = 1;
+  optional string event_type = 2;
+  optional uint32 event_version = 3;
+  optional string aggregate_id = 4;
+  optional string aggregate_type = 5;
+  optional int64 aggregate_version = 6;
+  google.protobuf.Timestamp accurate_at = 7;
+  optional string source_context = 8;
+  optional string guild_id = 9;
+  optional string activity_family = 10;
+  optional uint64 stream_position = 11;
+  google.protobuf.Timestamp tracking_started_at = 12;
+  google.protobuf.Timestamp checked_through_at = 13;
+  HistoryGap gap = 14;
+}
+
+message GuildHistoryCoverageChangedIntegrationEvent {
+  optional string event_id = 1;
+  optional string event_type = 2;
+  optional uint32 event_version = 3;
+  optional string aggregate_id = 4;
+  optional string aggregate_type = 5;
+  optional int64 aggregate_version = 6;
+  google.protobuf.Timestamp accurate_at = 7;
+  optional string source_context = 8;
+  optional string guild_id = 9;
+  optional string activity_family = 10;
+  optional uint64 stream_position = 11;
+  google.protobuf.Timestamp tracking_started_at = 12;
+  google.protobuf.Timestamp checked_through_at = 13;
+  HistoryGap gap = 14;
+}

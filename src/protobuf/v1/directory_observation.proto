@@ -1,0 +1,125 @@
+syntax = "proto3";
+
+package discord.events.v1;
+
+import "google/protobuf/timestamp.proto";
+
+message ObservedMemberRoles {
+  repeated string role_ids = 1;
+}
+
+message GuildMemberObservedIntegrationEvent {
+  optional string event_id = 1;
+  optional string event_type = 2;
+  optional uint32 event_version = 3;
+  optional string aggregate_id = 4;
+  optional string aggregate_type = 5;
+  optional int64 aggregate_version = 6;
+  google.protobuf.Timestamp accurate_at = 7;
+  optional string source_context = 8;
+  optional string observation_id = 9;
+  optional string source = 10;
+  google.protobuf.Timestamp observed_at = 11;
+  optional string guild_id = 12;
+  optional string source_key = 13;
+  optional string delivery = 14;
+  optional uint64 stream_position = 15;
+  optional string sync_id = 16;
+  optional string user_id = 17;
+  optional string action = 18;
+  google.protobuf.Timestamp joined_at = 19;
+  ObservedMemberRoles roles = 20;
+  ObservedDiscordProfile discord_profile = 21;
+  ObservedMemberProfile member_profile = 22;
+}
+
+message GuildRoleObservedIntegrationEvent {
+  optional string event_id = 1;
+  optional string event_type = 2;
+  optional uint32 event_version = 3;
+  optional string aggregate_id = 4;
+  optional string aggregate_type = 5;
+  optional int64 aggregate_version = 6;
+  google.protobuf.Timestamp accurate_at = 7;
+  optional string source_context = 8;
+  optional string observation_id = 9;
+  optional string source = 10;
+  google.protobuf.Timestamp observed_at = 11;
+  optional string guild_id = 12;
+  optional string source_key = 13;
+  optional string delivery = 14;
+  optional uint64 stream_position = 15;
+  optional string sync_id = 16;
+  optional string role_id = 17;
+  optional string action = 18;
+  optional string name = 19;
+  optional uint32 position = 20;
+}
+
+message GuildMemberAuditObservedIntegrationEvent {
+  optional string event_id = 1;
+  optional string event_type = 2;
+  optional uint32 event_version = 3;
+  optional string aggregate_id = 4;
+  optional string aggregate_type = 5;
+  optional int64 aggregate_version = 6;
+  google.protobuf.Timestamp accurate_at = 7;
+  optional string source_context = 8;
+  optional string observation_id = 9;
+  optional string source = 10;
+  google.protobuf.Timestamp observed_at = 11;
+  optional string guild_id = 12;
+  optional string source_key = 13;
+  optional string delivery = 14;
+  optional uint64 stream_position = 15;
+  optional string sync_id = 16;
+  optional string user_id = 17;
+  optional string audit_entry_id = 18;
+  google.protobuf.Timestamp audit_created_at = 19;
+  optional string action = 20;
+  repeated string added_role_ids = 21;
+  repeated string removed_role_ids = 22;
+}
+
+message GuildDirectorySyncObservedIntegrationEvent {
+  optional string event_id = 1;
+  optional string event_type = 2;
+  optional uint32 event_version = 3;
+  optional string aggregate_id = 4;
+  optional string aggregate_type = 5;
+  optional int64 aggregate_version = 6;
+  google.protobuf.Timestamp accurate_at = 7;
+  optional string source_context = 8;
+  optional string observation_id = 9;
+  optional string source = 10;
+  google.protobuf.Timestamp observed_at = 11;
+  optional string guild_id = 12;
+  optional string source_key = 13;
+  optional string delivery = 14;
+  optional uint64 stream_position = 15;
+  optional string sync_id = 16;
+  optional string scope = 17;
+  optional string status = 18;
+  optional uint32 item_count = 19;
+  optional string failure_code = 20;
+}
+
+message ObservedProfileText {
+  optional string value = 1;
+}
+
+message ObservedDiscordProfile {
+  optional string username = 1;
+  ObservedProfileText global_name = 2;
+  ObservedProfileText avatar_hash = 3;
+  ObservedProfileText banner_hash = 4;
+  optional bool is_bot = 5;
+  google.protobuf.Timestamp occurred_at = 6;
+}
+
+message ObservedMemberProfile {
+  ObservedProfileText nickname = 1;
+  ObservedProfileText avatar_hash = 2;
+  ObservedProfileText banner_hash = 3;
+  google.protobuf.Timestamp occurred_at = 4;
+}

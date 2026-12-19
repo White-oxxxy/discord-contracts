@@ -1,0 +1,48 @@
+syntax = "proto3";
+
+package discord.events.v1;
+
+import "google/protobuf/timestamp.proto";
+
+message GuildMemberRoles {
+  repeated string role_ids = 1;
+}
+
+message GuildMemberSnapshotIntegrationEvent {
+  optional string event_id = 1;
+  optional string event_type = 2;
+  optional uint32 event_version = 3;
+  optional string aggregate_id = 4;
+  optional string aggregate_type = 5;
+  optional int64 aggregate_version = 6;
+  google.protobuf.Timestamp accurate_at = 7;
+  optional string source_context = 8;
+  optional string guild_id = 9;
+  optional string user_id = 10;
+  optional string membership_id = 11;
+  google.protobuf.Timestamp valid_from = 12;
+  google.protobuf.Timestamp joined_at = 13;
+  optional string nickname = 14;
+  optional string avatar_hash = 15;
+  optional string banner_hash = 16;
+  GuildMemberRoles roles = 17;
+  optional string sync_id = 18;
+}
+
+message GuildMembershipEndedIntegrationEvent {
+  optional string event_id = 1;
+  optional string event_type = 2;
+  optional uint32 event_version = 3;
+  optional string aggregate_id = 4;
+  optional string aggregate_type = 5;
+  optional int64 aggregate_version = 6;
+  google.protobuf.Timestamp accurate_at = 7;
+  optional string source_context = 8;
+  optional string guild_id = 9;
+  optional string user_id = 10;
+  optional string membership_id = 11;
+  google.protobuf.Timestamp end_observed_at = 12;
+  google.protobuf.Timestamp left_at = 13;
+  optional string end_reason = 14;
+  optional string sync_id = 15;
+}
