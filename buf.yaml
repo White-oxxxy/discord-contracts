@@ -1,6 +1,7 @@
 version: v2
 modules:
   - path: src/protobuf
+  - path: src/rpc
 lint:
   use:
     - STANDARD

@@ -1,0 +1,27 @@
+syntax = "proto3";
+
+package discord_rpc.access.v1;
+
+import "google/protobuf/timestamp.proto";
+
+service AccessService {
+  rpc CheckGuildAccess(CheckGuildAccessRequest) returns (CheckGuildAccessResponse);
+}
+
+message CheckGuildAccessRequest {
+  string requester_id = 1;
+  string guild_id = 2;
+}
+
+enum GuildAccessReason {
+  GUILD_ACCESS_REASON_UNSPECIFIED = 0;
+  GUILD_ACCESS_REASON_OWNER = 1;
+  GUILD_ACCESS_REASON_ADMINISTRATOR = 2;
+  GUILD_ACCESS_REASON_DENIED = 3;
+}
+
+message CheckGuildAccessResponse {
+  optional bool allowed = 1;
+  GuildAccessReason reason = 2;
+  google.protobuf.Timestamp checked_at = 3;
+}

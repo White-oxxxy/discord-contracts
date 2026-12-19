@@ -1,0 +1,18 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "discord-rpc"
+version = "1.0.0"
+requires-python = "==3.15.1"
+dependencies = [
+    "grpcio>=1.86.1,<2",
+    "protobuf>=7.37.0,<8",
+]
+
+[project.optional-dependencies]
+types = [
+    "types-grpcio==1.85.0.20261028",
+    "types-protobuf>=7.35.1.20261122",
+]
