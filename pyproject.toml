@@ -3,9 +3,12 @@ name = "discord-contracts"
 version = "0.1.0"
 requires-python = "==3.15.1"
 dependencies = [
+    "confluent-kafka[protobuf,schemaregistry]==2.16.2",
+    "discord-python-common==0.1.0",
     "grpcio==1.86.1",
     "grpcio-tools==1.86.1",
     "hatchling>=1.33.0",
+    "httpx2>=2.18.1",
     "mypy-protobuf>=5.1.0",
     "protobuf==7.37.0",
     "protoc-wheel-0==30.2",
@@ -33,3 +36,6 @@ extend-select = ["I", "TRY004"]
 [tool.ruff.lint.isort]
 extra-standard-library = ["tomllib"]
 known-first-party = ["src", "tests"]
+
+[tool.uv.sources]
+discord-python-common = { url = "https://github.com/White-oxxxy/discord-python-common/releases/download/v0.1.0/discord_python_common-0.1.0-py3-none-any.whl" }
