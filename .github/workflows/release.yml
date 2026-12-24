@@ -1,0 +1,104 @@
+name: Contracts release
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Existing tag matching the events catalog (vX.Y.Z)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: contracts-draft-${{ inputs.release_tag }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      revision: ${{ steps.build.outputs.revision }}
+      digest: ${{ steps.build.outputs.digest }}
+    steps:
+      - name: Validate release tag
+        env:
+          TAG: ${{ inputs.release_tag }}
+        run: '[[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]'
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: refs/tags/${{ inputs.release_tag }}
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
+        with:
+          version: "0.13.5"
+          enable-cache: false
+
+      - name: Check release against the last published catalog
+        id: build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.release_tag }}
+        shell: bash
+        run: |
+          uv python install 3.15.1
+          uv sync --locked --managed-python --python 3.15.1
+          previous=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | select(.draft == false and .prerelease == false) | .tag_name' |
+            awk '/^v[0-9]+\.[0-9]+\.[0-9]+$/' | sort -Vr | sed -n '1p')
+          baseline=""
+          if [[ -n "$previous" ]]; then
+            baseline="$RUNNER_TEMP/previous"
+            gh release download "$previous" -p events.lock -p events.pb -D "$baseline"
+          fi
+          revision=$(git rev-parse HEAD)
+          uv run --locked python -m src.build "$baseline"
+          uv run --locked pytest tests/unit tests/contract
+          uv run --locked python -m src.release dist "$TAG" "$revision" > dist/events.release.json
+          echo "revision=$revision" >> "$GITHUB_OUTPUT"
+          echo "digest=$(sha256sum dist/events.release.json | cut -d ' ' -f1)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: contracts
+          path: |
+            dist/events.lock
+            dist/events.pb
+            dist/events.release.json
+          if-no-files-found: error
+          retention-days: 7
+
+  draft:
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: contracts
+          path: dist
+
+      - name: Verify tag and prepare draft
+        working-directory: dist
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ inputs.release_tag }}
+          REVISION: ${{ needs.verify.outputs.revision }}
+          DIGEST: ${{ needs.verify.outputs.digest }}
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$REVISION" =~ ^[0-9a-f]{40}$ && "$DIGEST" =~ ^[0-9a-f]{64}$ ]]
+          test "$(gh api "repos/$GH_REPO/commits/$TAG" --jq .sha)" = "$REVISION"
+          test "$(sha256sum events.release.json | cut -d ' ' -f1)" = "$DIGEST"
+          jq -e --arg version "${TAG#v}" --arg sha "$REVISION" \
+            --arg lock "$(sha256sum events.lock | cut -d ' ' -f1)" \
+            --arg pb "$(sha256sum events.pb | cut -d ' ' -f1)" \
+            '.format_version == 1 and .version == $version and .revision == $sha and .lock_sha256 == $lock and .descriptor_sha256 == $pb' events.release.json
+          gh release create "$TAG" events.release.json events.lock events.pb --draft --verify-tag --title "$TAG" --generate-notes

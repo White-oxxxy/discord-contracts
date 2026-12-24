@@ -68,7 +68,10 @@ class ContractBuilder:
         return self._catalog(tomllib.loads(text))
 
     def read_manifest(self, directory: Path) -> Manifest:
-        data = tomllib.loads((directory / "events.lock").read_text())
+        return self.parse_manifest((directory / "events.lock").read_bytes())
+
+    def parse_manifest(self, content: bytes) -> Manifest:
+        data = tomllib.loads(content.decode("utf-8"))
         return Manifest(**self._catalog(data), sha256=self._string(data, "sha256"))
 
     def _catalog(self, data: dict[str, object]) -> Catalog:
